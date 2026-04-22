@@ -1,0 +1,24 @@
+name: Deploy via Bastion
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Deploy to Bastion and App Server
+      uses: appleboy/ssh-action@v1.0.0
+      with:
+        host: ${{ secrets.EC2_HOST }}
+        username: ${{ secrets.EC2_USER }}
+        key: ${{ secrets.EC2_KEY }}
+        script: |
+          ssh -o StrictHostKeyChecking=no ec2-user@${{ secrets.APP_PRIVATE_IP }} << 'EOF'
+            sudo rm -rf /usr/share/nginx/html/*
+            echo "<h1>CI/CD via Bastion 🚀</h1>" | sudo tee /usr/share/nginx/html/index.html
+            sudo systemctl restart nginx
+          EOF
